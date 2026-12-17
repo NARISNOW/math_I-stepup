@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ステップアップ算数・数学（高校数学Ⅰまでやり直し）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* iPad・日本語環境に最適化したフォントとタッチ設定 */
+    body {
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Meiryo", "Noto Sans JP", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    /* 数式を見やすく表示するスタイル */
+    .math-expr {
+      font-family: "Hiragino Sans", "Segoe UI", system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    /* 分数の縦表示用 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.2em;
+      line-height: 1.05;
+    }
+    .frac > .num {
+      border-bottom: 2.5px solid currentColor;
+      padding: 0 0.25em 0.08em;
+      min-width: 1.1em;
+      text-align: center;
+    }
+    .frac > .den {
+      padding: 0.08em 0.25em 0;
+      min-width: 1.1em;
+      text-align: center;
+    }
+
+    /* テンキーの押し心地 */
+    .keypad-btn {
+      transition: transform 0.06s ease, background-color 0.1s ease;
+    }
+    .keypad-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 正解・不正解のフィードバックアニメーション */
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+
+    /* カスタムスクロールバー（ステージ一覧用） */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. ホーム / ステージ選択画面 ==================== -->
+  <div id="view-home" class="flex-1 flex flex-col max-w-5xl w-full mx-auto px-4 py-6 sm:px-6">
+    <!-- ヘッダー -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs sm:text-sm font-bold mb-2">
+          <span>公文式スタイル反復学習</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          ステップアップ算数・数学
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">
+          小学校の計算からやり直して、高校の「数学Ⅰ（数と式）」を完全に理解しよう
+        </p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl px-5 py-3 shadow-sm flex items-center gap-4 self-start sm:self-auto">
+        <div class="text-center">
+          <div class="text-xs text-slate-500 font-bold">クリア済み</div>
+          <div class="text-2xl font-extrabold text-emerald-600"><span id="home-cleared-count">0</span><span class="text-base text-slate-400 font-bold"> / 18</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- つまずき診断バナー -->
+    <section class="bg-white border-2 border-blue-200 rounded-3xl p-5 sm:p-6 shadow-sm mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white text-sm font-bold">診断</span>
+          どこから始めるか迷ったら：つまずき診断テスト
+        </h2>
+        <p class="text-slate-600 text-sm mt-1">
+          各ステージから1問ずつ出題します。最初に間違えた単元を見つけて、最適なスタート位置を提案します。
+        </p>
+      </div>
+      <button onclick="startDiagnostic()" class="w-full sm:w-auto shrink-0 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-base px-6 py-4 rounded-2xl shadow-md transition">
+        診断をはじめる
+      </button>
+    </section>
+
+    <!-- ステージ一覧グリッド -->
+    <section class="flex-1">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider">ステージ一覧（全18ステージ・各5問）</h2>
+        <div class="w-32 sm:w-48 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="home-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div id="stage-grid" class="space-y-6">
+        <!-- JavaScriptでカテゴリ別に動的生成 -->
+      </div>
+    </section>
+
+    <!-- フッター（リセットボタン） -->
+    <footer class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-400">
+      <span>学習記録はこのブラウザに自動保存されます</span>
+      <button onclick="openResetModal()" class="text-slate-400 hover:text-red-500 underline py-2 px-1 transition">
+        記録をリセット
+      </button>
+    </footer>
+  </div>
+
+  <!-- ==================== 2. 学習 / 診断 画面 ==================== -->
+  <div id="view-practice" class="hidden min-h-screen flex-col justify-between max-w-4xl w-full mx-auto px-3 py-3 sm:px-6 sm:py-5">
+    
+    <!-- 上部ヘッダー（戻る・進捗・タイマー） -->
+    <div class="w-full">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <button onclick="goHome()" class="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+          <span>←</span> 戻る
+        </button>
+
+        <div id="practice-stage-badge" class="text-xs sm:text-sm font-bold text-slate-700 bg-white border border-slate-200 px-3 py-2 rounded-xl truncate max-w-[50%]">
+          Stage 1
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 bg-white border border-slate-200 text-slate-700 font-mono font-bold text-sm px-3.5 py-2 rounded-xl shadow-sm">
+          <span>⏱</span><span id="practice-timer">00:00</span>
+        </div>
+      </div>
+
+      <!-- 進捗バー -->
+      <div class="flex items-center gap-3 mb-3">
+        <div class="text-sm font-extrabold text-slate-700 whitespace-nowrap" id="practice-progress-text">
+          第1問 / 全5問
+        </div>
+        <div class="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden">
+          <div id="practice-progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 20%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中央：問題カード & 入力欄 & フィードバック -->
+    <main class="flex-1 flex flex-col justify-center w-full my-2">
+      <div class="bg-white border border-slate-200 rounded-3xl shadow-sm p-5 sm:p-8 flex flex-col items-center justify-center relative min-h-[240px] sm:min-h-[280px]">
+        
+        <!-- 指示文 -->
+        <div id="question-instruction" class="text-sm sm:text-base font-bold text-slate-500 mb-3 text-center">
+          計算しましょう
+        </div>
+
+        <!-- 数式表示 -->
+        <div id="question-display" class="math-expr text-3xl sm:text-5xl text-slate-900 text-center my-3 leading-relaxed break-words max-w-full">
+          <!-- 数式がここに入る -->
+        </div>
+
+        <!-- 入力プレビュー表示欄 -->
+        <div id="input-preview-wrapper" class="w-full max-w-md mt-4">
+          <div class="flex items-center gap-2">
+            <span class="text-lg sm:text-2xl font-bold text-slate-400">＝</span>
+            <div id="answer-display" class="flex-1 min-h-[58px] sm:min-h-[66px] bg-slate-50 border-2 border-blue-400 rounded-2xl px-4 py-2 flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-wide">
+              <span class="text-slate-300 text-base font-normal">下のキーで入力</span>
+            </div>
+          </div>
+          <div id="input-format-hint" class="text-xs text-slate-400 text-center mt-1.5">
+            ※分数は a/b の形式で、約分して入力してください
+          </div>
+        </div>
+
+        <!-- 正解・不正解オーバーレイ / メッセージエリア -->
+        <div id="feedback-area" class="w-full max-w-lg mt-4 hidden">
+          <!-- JSで差し替え -->
+        </div>
+      </div>
+    </main>
+
+    <!-- 下部：iPad専用オンスクリーン・テンキー & 選択式UI -->
+    <section class="w-full max-w-2xl mx-auto mt-2">
+      <!-- 選択式UI（集合と命題・三角比用） -->
+      <div id="choices-panel" class="hidden bg-slate-200/70 p-3 sm:p-4 rounded-3xl border border-slate-200 shadow-inner">
+        <div class="text-xs font-bold text-slate-500 text-center mb-2.5">当てはまるものを1つタップしてください</div>
+        <div id="choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+          <!-- JSで4択ボタンを生成 -->
+        </div>
+      </div>
+
+      <!-- テンキーUI -->
+      <div id="keypad-panel" class="bg-slate-200/70 p-2.5 sm:p-3 rounded-3xl border border-slate-200 shadow-inner">
+        <div class="grid grid-cols-4 gap-2 sm:gap-2.5" id="keypad-grid">
+          <!-- 行1: 7 8 9 削除 -->
+          <button onclick="pressKey('7')" class="keypad-btn bg-white hover:bg-slate-50 text-slate-900 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-200">7</button>
+          <button onclick="pressKey('8')" class="keypad-btn bg-white hover:bg-slate-50 text-slate-900 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-200">8</button>
+          <button onclick="pressKey('9')" class="keypad-btn bg-white hover:bg-slate-50 text-slate-900 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-200">9</button>
+          <button onclick="pressKey('BACK')" class="keypad-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-300">⌫ 1文字</button>
+
+          <!-- 行2: 4 5 6 クリア -->
+          <button onclick="pressKey('4')" class="keypad-btn bg-white hover:bg-slate-50 text-slate-900 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-200">4</button>
+          <button onclick="pressKey('5')" class="keypad-btn bg-white hover:bg-slate-50 text-slate-900 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-200">5</button>
+          <button onclick="pressKey('6')" class="keypad-btn bg-white hover:bg-slate-50 text-slate-900 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-200">6</button>
+          <button onclick="pressKey('CLEAR')" class="keypad-btn bg-slate-100 hover:bg-slate-200 text-red-600 font-bold text-base py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-300">AC</button>
+
+          <!-- 行3: 1 2 3 マイナス/符号 -->
+          <button onclick="pressKey('1')" class="keypad-btn bg-white hover:bg-slate-50 text-slate-900 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-200">1</button>
+          <button onclick="pressKey('2')" class="keypad-btn bg-white hover:bg-slate-50 text-slate-900 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-200">2</button>
+          <button onclick="pressKey('3')" class="keypad-btn bg-white hover:bg-slate-50 text-slate-900 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-200">3</button>
+          <button onclick="pressKey('-')" class="keypad-btn bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-blue-200">−</button>
+
+          <!-- 行4: 0 / + 判定 -->
+          <button onclick="pressKey('0')" class="keypad-btn bg-white hover:bg-slate-50 text-slate-900 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-slate-200">0</button>
+          <button id="key-special-1" onclick="pressSpecial(1)" class="keypad-btn bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-blue-200">/</button>
+          <button id="key-special-2" onclick="pressSpecial(2)" class="keypad-btn bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-blue-200">+</button>
+          <button id="btn-submit" onclick="checkAnswer()" class="keypad-btn bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xl py-3.5 sm:py-4 rounded-2xl shadow-md">判定</button>
+        <!-- 追加の記号キー行（文字式・展開・因数分解・ルート・座標用） -->
+        <div id="extra-keys-row" class="hidden grid grid-cols-7 gap-1.5 sm:gap-2 mt-2">
+          <button onclick="pressKey('x')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">x</button>
+          <button onclick="pressKey('^2')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm sm:text-base py-3 rounded-xl shadow-sm border border-indigo-200">^2</button>
+          <button onclick="pressKey('(')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">(</button>
+          <button onclick="pressKey(')')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">)</button>
+          <button onclick="pressKey(',')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">,</button>
+          <button onclick="pressKey('√')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">√</button>
+          <button onclick="pressKey('.')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">.</button>
+        </div>
+
+        <!-- 不等号キー行（Stage 11, 13, 16用） -->
+        <div id="ineq-keys-row" class="hidden grid grid-cols-4 gap-2 mt-2">
+          <button onclick="pressKey('<')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-xl py-3 rounded-xl shadow-sm border border-amber-200">&lt;</button>
+          <button onclick="pressKey('>')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-xl py-3 rounded-xl shadow-sm border border-amber-200">&gt;</button>
+          <button onclick="pressKey('<=')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-xl py-3 rounded-xl shadow-sm border border-amber-200">≦</button>
+          <button onclick="pressKey('>=')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-xl py-3 rounded-xl shadow-sm border border-amber-200">≧</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 3. クリア画面 ==================== -->
+  <div id="view-clear" class="hidden min-h-screen flex-col items-center justify-center max-w-2xl w-full mx-auto px-4 py-8">
+    <div class="bg-white border-2 border-emerald-200 rounded-3xl shadow-lg p-6 sm:p-10 w-full text-center animate-pop">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 text-4xl font-extrabold mb-4">
+        ○
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">ステージクリア！</h2>
+      <p id="clear-stage-title" class="text-slate-600 font-bold mt-2">Stage 1</p>
+
+      <div class="grid grid-cols-2 gap-4 my-6">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs font-bold text-slate-500">今回のタイム</div>
+          <div id="clear-time" class="text-2xl sm:text-3xl font-mono font-extrabold text-slate-900 mt-1">00:00</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+          <div class="text-xs font-bold text-amber-700">自己ベスト</div>
+          <div id="clear-best-time" class="text-2xl sm:text-3xl font-mono font-extrabold text-amber-700 mt-1">00:00</div>
+          <div id="clear-new-record" class="hidden text-xs font-extrabold text-red-500 mt-1">★ 新記録！</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3 mt-6">
+        <button id="btn-next-stage" onclick="goNextStage()" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-lg py-4 rounded-2xl shadow-md transition">
+          次のステージへ →
+        </button>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="retryStage()" class="bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-700 border border-emerald-200 font-bold text-base py-3.5 rounded-2xl transition">
+            もう一度挑戦
+          </button>
+          <button onclick="goHome()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-base py-3.5 rounded-2xl transition">
+            ステージ選択へ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 診断結果画面 ==================== -->
+  <div id="view-diag-result" class="hidden min-h-screen flex-col items-center justify-center max-w-2xl w-full mx-auto px-4 py-8">
+    <div class="bg-white border-2 border-blue-200 rounded-3xl shadow-lg p-6 sm:p-10 w-full text-center animate-pop">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-600 text-3xl font-extrabold mb-4">
+        ✓
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">診断結果</h2>
+      <p id="diag-message" class="text-slate-600 text-base mt-3 leading-relaxed">
+        <!-- JSでメッセージ挿入 -->
+      </p>
+
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 my-6">
+        <div class="text-xs font-bold text-blue-600 mb-1">おすすめのスタート地点</div>
+        <div id="diag-rec-stage" class="text-xl sm:text-2xl font-extrabold text-slate-900">
+          Stage 2
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <button id="btn-start-recommended" onclick="startRecommendedStage()" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-lg py-4 rounded-2xl shadow-md transition">
+          ここから学習をはじめる
+        </button>
+        <button onclick="goHome()" class="w-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-base py-3.5 rounded-2xl transition">
+          ステージ選択へ戻る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== リセット確認モーダル（alert/confirm代替） ==================== -->
+  <div id="modal-reset" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-xl text-center">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">記録をリセットしますか？</h3>
+      <p class="text-sm text-slate-600 mb-6">
+        クリア済みステージとベストタイムの記録がすべて消去されます。元に戻すことはできません。
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="closeResetModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl">キャンセル</button>
+        <button onclick="confirmReset()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript（ロジック・問題生成・状態管理） ==================== -->
+  <script>
+    // =========================================================================
+    // 1. ステージ定義（全18ステージ・4カテゴリ）
+    // =========================================================================
+    const STAGE_CATEGORIES = [
+      { id: "elem", label: "小学校・算数", badgeClass: "bg-amber-100 text-amber-800", borderClass: "border-amber-200" },
+      { id: "jh", label: "中学校・数学", badgeClass: "bg-blue-100 text-blue-700", borderClass: "border-blue-200" },
+      { id: "hs1_num", label: "高校・数学Ⅰ（数と式・集合と命題）", badgeClass: "bg-indigo-100 text-indigo-700", borderClass: "border-indigo-200" },
+      { id: "hs1_func", label: "高校・数学Ⅰ（2次関数・三角比・データの分析）", badgeClass: "bg-purple-100 text-purple-700", borderClass: "border-purple-200" }
+    ];
+
+    const STAGES = [
+      // 小学校・算数
+      { id: 1,  cat: "elem",     grade: "小4〜5",     title: "整数・小数の四則演算",     desc: "計算の順序と小数のたし算・かけ算",           hintFormat: "整数または小数で入力（小数点は . ）" },
+      { id: 2,  cat: "elem",     grade: "小5",       title: "分数の約分・通分",         desc: "いちばん簡単な分数に直すトレーニング",       hintFormat: "a/b の形式（約分済み）で入力" },
+      { id: 3,  cat: "elem",     grade: "小5〜6",     title: "分数の足し算・引き算",     desc: "通分してから分子を計算・約分",               hintFormat: "a/b の形式（約分済み）で入力" },
+      { id: 4,  cat: "elem",     grade: "小6",       title: "分数のかけ算・割り算",     desc: "逆数にしてかける・約分して計算",             hintFormat: "a/b の形式（約分済み）で入力" },
+      // 中学校・数学
+      { id: 5,  cat: "jh",       grade: "中1",       title: "正負の数の計算",           desc: "マイナスを含む四則演算",                     hintFormat: "整数（マイナスは −）で入力" },
+      { id: 6,  cat: "jh",       grade: "中1",       title: "文字式の計算",             desc: "同類項まとめ・分配法則",                     hintFormat: "例: 5x+2（文字は x を使用）" },
+      { id: 7,  cat: "jh",       grade: "中1",       title: "一次方程式",               desc: "移項を使って x の値を求める",                hintFormat: "x の値（整数または a/b）だけを入力" },
+      { id: 8,  cat: "jh",       grade: "中3",       title: "式の展開（乗法公式）",     desc: "分配法則・乗法公式でカッコを外す",           hintFormat: "例: x^2+5x+6（xの2乗は ^2）" },
+      { id: 9,  cat: "jh",       grade: "中3",       title: "因数分解（基本）",         desc: "足してb、かけてcになる2数を探す",            hintFormat: "例: (x+2)(x+3)" },
+      // 高校・数学Ⅰ（数と式・集合と命題）
+      { id: 10, cat: "hs1_num",  grade: "高1・数Ⅰ",  title: "たすき掛け因数分解",       desc: "x²の係数が1でない2次式の因数分解",           hintFormat: "例: (2x+1)(x+3)" },
+      { id: 11, cat: "hs1_num",  grade: "高1・数Ⅰ",  title: "1次不等式",                desc: "移項と符号の向き（負の数で割ると逆）",       hintFormat: "例: x>3 や x<=-2（≦は <=）" },
+      { id: 12, cat: "hs1_num",  grade: "高1・数Ⅰ",  title: "平方根・分母の有理化",     desc: "√の簡約化や分母の有理化（6/√3→2√3）",       hintFormat: "例: 2√3（√キーを使用）" },
+      { id: 13, cat: "hs1_num",  grade: "高1・数Ⅰ",  title: "絶対値を含む方程式・不等式", desc: "|x-a|=b の解や |x|<a の範囲",               hintFormat: "例: -3<x<3 または -1,5" },
+      { id: 14, cat: "hs1_num",  grade: "高1・数Ⅰ",  title: "集合と命題",               desc: "∩・∪、必要条件・十分条件の判定",             hintFormat: "選択肢をタップしてください", isChoice: true },
+      // 高校・数学Ⅰ（2次関数・三角比・データの分析）
+      { id: 15, cat: "hs1_func", grade: "高1・数Ⅰ",  title: "2次関数の平方完成",        desc: "y=x²+2bx+c から頂点の座標(p,q)を求める",     hintFormat: "頂点の座標を (p,q) の形式で入力" },
+      { id: 16, cat: "hs1_func", grade: "高1・数Ⅰ",  title: "判別式・2次不等式",        desc: "2次不等式の解の範囲や判別式Dの計算",         hintFormat: "例: 2<x<3 や x<1,4<x" },
+      { id: 17, cat: "hs1_func", grade: "高1・数Ⅰ",  title: "三角比の基本",             desc: "30°〜150°の sin, cos, tan の値",             hintFormat: "選択肢をタップしてください", isChoice: true },
+      { id: 18, cat: "hs1_func", grade: "高1・数Ⅰ",  title: "データの分析",             desc: "平均値・中央値・範囲・四分位範囲",           hintFormat: "整数または小数で入力（小数点は . ）" }
+    ];
+
+    const QUESTIONS_PER_STAGE = 5;
+    const STORAGE_KEY = "kumon_math_ipad_progress_v2";
+
+    // =========================================================================
+    // 2. アプリ状態管理 & ローカルストレージ保存
+    // =========================================================================
+    let progressData = loadProgress();
+    let currentMode = "stage"; // "stage" | "diagnostic"
+    let currentStageId = 1;
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let currentInput = "";
+    let isWaitingNext = false;
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+    let recommendedStageId = 1;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.cleared === "object") {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn("Failed to load progress:", e);
+      }
+      return { cleared: {} };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
+      } catch (e) {
+        console.warn("Failed to save progress:", e);
+      }
+    }
+
+    // =========================================================================
+    // 3. ユーティリティ関数
+    // =========================================================================
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // 最大公約数（GCD）
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    // 分数を約分して "a/b" または "a" に整形
+    function formatFracStr(num, den) {
+      if (den < 0) { num = -num; den = -den; }
+      const g = gcd(num, den);
+      num /= g;
+      den /= g;
+      if (den === 1) return String(num);
+      return `${num}/${den}`;
+    }
+
+    // HTML用の縦分数タグ生成
+    function fracHTML(num, den) {
+      return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+    }
+
+    // 時間フォーマット MM:SS
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    // 入力・正解文字列の正規化（比較用）
+    function normalizeAnswer(str) {
+      return str
+        .replace(/\s+/g, "")
+        .replace(/−/g, "-")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/≦/g, "<=")
+        .replace(/≧/g, ">=")
+        .replace(/²/g, "^2")
+        .toLowerCase();
+    }
+
+    // 因数分解のカッコの順番違いを許容する比較
+    function isFactoredEqual(userNorm, ansNorm) {
+      if (userNorm === ansNorm) return true;
+      const m1 = userNorm.match(/^\(([^)]+)\)\(([^)]+)\)$/);
+      const m2 = ansNorm.match(/^\(([^)]+)\)\(([^)]+)\)$/);
+      if (m1 && m2) {
+        return (m1[1] === m2[2] && m1[2] === m2[1]);
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 4. 各ステージの問題自動ジェネレーター（全18ステージ）
+    // =========================================================================
+    function generateQuestionForStage(stageId) {
+      switch (stageId) {
+        // Stage 1: 整数・小数の四則演算
+        case 1: {
+          const type = randInt(1, 3);
+          if (type === 1) {
+            const a = randInt(2, 12), b = randInt(2, 9), c = randInt(2, 9);
+            const ans = a + b * c;
+            return {
+              instruction: "計算の順序に気をつけて計算しよう",
+              html: `${a} + ${b} × ${c}`,
+              answer: String(ans),
+              hint: `かけ算を先に計算します。<br>まず <b>${b} × ${c} = ${b * c}</b>、次に <b>${a} + ${b * c} = ${ans}</b> です。`
+            };
+          } else if (type === 2) {
+            const a = randInt(11, 39), b = randInt(11, 29);
+            const ans = ((a + b) / 10).toString();
+            return {
+              instruction: "小数点の位置に気をつけてたし算しよう",
+              html: `${(a / 10).toFixed(1)} + ${(b / 10).toFixed(1)}`,
+              answer: ans,
+              hint: `小数点をそろえて筆算します。<br>${a} + ${b} = ${a + b} なので、小数点を1つ左に戻して <b>${ans}</b> です。`
+            };
+          } else {
+            const a = randInt(2, 8), b = randInt(2, 6), c = randInt(2, 6);
+            const ans = (a + b) * c;
+            return {
+              instruction: "カッコの中を先に計算しよう",
+              html: `(${a} + ${b}) × ${c}`,
+              answer: String(ans),
+              hint: `カッコの中を先に計算します。<br>まず <b>${a} + ${b} = ${a + b}</b>、次に <b>${a + b} × ${c} = ${ans}</b> です。`
+            };
+          }
+        }
+
+        // Stage 2: 分数の約分・通分
+        case 2: {
+          const pairs = [[2,3],[3,4],[2,5],[3,5],[4,5],[3,7],[2,7],[5,6]];
+          const [bn, bd] = pairs[randInt(0, pairs.length - 1)];
+          const k = randInt(2, 5);
+          const ans = formatFracStr(bn, bd);
+          return {
+            instruction: "いちばん簡単な分数に約分しよう",
+            html: `${fracHTML(bn * k, bd * k)}`,
+            answer: ans,
+            hint: `分母と分子を同じ数 <b>${k}</b> で割ります。<br>${bn * k}÷${k} = ${bn}、${bd * k}÷${k} = ${bd} なので、答えは <b>${ans}</b> です。`
+          };
+        }
+
+        // Stage 3: 分数の足し算・引き算
+        case 3: {
+          const pairs = [[2,3],[2,5],[3,4],[3,5],[2,4],[3,6],[4,6],[2,6]];
+          const [d1, d2] = pairs[randInt(0, pairs.length - 1)];
+          const n1 = randInt(1, d1 - 1), n2 = randInt(1, d2 - 1);
+          const isAdd = Math.random() < 0.6;
+          const commonD = (d1 * d2) / gcd(d1, d2);
+          const num1 = n1 * (commonD / d1), num2 = n2 * (commonD / d2);
+          if (!isAdd && num1 < num2) {
+            return {
+              instruction: "通分して計算しよう（約分までしてね）",
+              html: `${fracHTML(n2, d2)} − ${fracHTML(n1, d1)}`,
+              answer: formatFracStr(num2 - num1, commonD),
+              hint: `分母を <b>${commonD}</b> に通分します。<br>${n2}/${d2} = ${num2}/${commonD}、${n1}/${d1} = ${num1}/${commonD}<br>分子を引いて約分すると <b>${formatFracStr(num2 - num1, commonD)}</b> です。`
+            };
+          }
+          const resNum = isAdd ? num1 + num2 : num1 - num2;
+          const op = isAdd ? "+" : "−";
+          return {
+            instruction: "通分して計算しよう（約分までしてね）",
+            html: `${fracHTML(n1, d1)} ${op} ${fracHTML(n2, d2)}`,
+            answer: formatFracStr(resNum, commonD),
+            hint: `分母を <b>${commonD}</b> に通分します。<br>${n1}/${d1} = ${num1}/${commonD}、${n2}/${d2} = ${num2}/${commonD}<br>計算して約分すると <b>${formatFracStr(resNum, commonD)}</b> です。`
+          };
+        }
+
+        // Stage 4: 分数のかけ算・割り算
+        case 4: {
+          const isMul = Math.random() < 0.5;
+          const d1 = randInt(2, 6), n1 = randInt(1, d1 - 1);
+          const d2 = randInt(2, 6), n2 = randInt(1, d2 - 1);
+          if (isMul) {
+            const ans = formatFracStr(n1 * n2, d1 * d2);
+            return {
+              instruction: "分数のかけ算を計算しよう（約分済みで入力）",
+              html: `${fracHTML(n1, d1)} × ${fracHTML(n2, d2)}`,
+              answer: ans,
+              hint: `分子どうし、分母どうしをかけます。<br>${n1 * n2}/${d1 * d2} を約分すると <b>${ans}</b> です。`
+            };
+          } else {
+            const ans = formatFracStr(n1 * d2, d1 * n2);
+            return {
+              instruction: "逆数にして計算しよう（約分済みで入力）",
+              html: `${fracHTML(n1, d1)} ÷ ${fracHTML(n2, d2)}`,
+              answer: ans,
+              hint: `わる数を逆数にしてかけます。<br>${n1}/${d1} × ${d2}/${n2} = ${n1 * d2}/${d1 * n2} を約分して <b>${ans}</b> です。`
+            };
+          }
+        }
+
+        // Stage 5: 正負の数の計算
+        case 5: {
+          const type = randInt(1, 3);
+          const a = randInt(2, 12), b = randInt(2, 12);
+          if (type === 1) {
+            const ans = -a + b;
+            return {
+              instruction: "符号に気をつけて計算しよう",
+              html: `(−${a}) + ${b}`,
+              answer: String(ans),
+              hint: `数直線で −${a} から右に ${b} 進みます。答えは <b>${ans}</b> です。`
+            };
+          } else if (type === 2) {
+            const ans = -a + b;
+            return {
+              instruction: "カッコを外してから計算しよう",
+              html: `(−${a}) − (−${b})`,
+              answer: String(ans),
+              hint: `「−(−${b})」は「＋${b}」です。−${a} + ${b} = <b>${ans}</b>`
+            };
+          } else {
+            const a2 = randInt(2, 9), b2 = randInt(2, 9);
+            const ans = a2 * b2;
+            return {
+              instruction: "負の数どうしのかけ算をしよう",
+              html: `(−${a2}) × (−${b2})`,
+              answer: String(ans),
+              hint: `マイナス×マイナスは<b>プラス</b>です。答えは <b>${ans}</b>`
+            };
+          }
+        }
+
+        // Stage 6: 文字式の計算
+        case 6: {
+          const a = randInt(2, 6), b = randInt(1, 6), c = randInt(1, 5), d = randInt(1, 6);
+          const xCoef = a + c, num = b - d;
+          let ans = `${xCoef}x` + (num > 0 ? `+${num}` : (num < 0 ? `${num}` : ""));
+          return {
+            instruction: "同類項（xの項と数字の項）をまとめよう",
+            html: `${a}x + ${b} + ${c}x − ${d}`,
+            answer: ans,
+            hint: `xの項：${a}x+${c}x=${xCoef}x、数字：${b}−${d}=${num}。答えは <b>${ans}</b>`
+          };
+        }
+
+        // Stage 7: 一次方程式
+        case 7: {
+          const x = randInt(-6, 8), a = randInt(2, 6), b = randInt(-8, 9);
+          if (b === 0) return generateQuestionForStage(7);
+          const c = a * x + b;
+          const bSign = b > 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+          return {
+            instruction: "方程式を解いて x の値を求めよう",
+            html: `${a}x ${bSign} = ${c}`,
+            answer: String(x),
+            hint: `移項すると ${a}x = ${a * x}。両辺を ${a} で割ると x = <b>${x}</b>`
+          };
+        }
+
+        // Stage 8: 式の展開（乗法公式）
+        case 8: {
+          const a = randInt(1, 6), b = randInt(1, 6);
+          return {
+            instruction: "式を展開しよう（x²は x^2 と入力）",
+            html: `(x + ${a})(x + ${b})`,
+            answer: `x^2+${a + b}x+${a * b}`,
+            hint: `公式 (x+a)(x+b) = x²+(a+b)x+ab。答えは <b>x^2+${a + b}x+${a * b}</b>`
+          };
+        }
+
+        // Stage 9: 因数分解（基本）
+        case 9: {
+          const a = randInt(1, 6), b = randInt(1, 6);
+          return {
+            instruction: "因数分解しよう",
+            html: `x² + ${a + b}x + ${a * b}`,
+            answer: `(x+${a})(x+${b})`,
+            hint: `足して ${a + b}、かけて ${a * b} になる2数は ${a} と ${b}。答えは <b>(x+${a})(x+${b})</b>`
+          };
+        }
+
+        // Stage 10: たすき掛け因数分解
+        case 10: {
+          const p = randInt(2, 3), q = randInt(1, 4), s = randInt(1, 4);
+          return {
+            instruction: "たすき掛けを使って因数分解しよう",
+            html: `${p}x² + ${p * s + q}x + ${q * s}`,
+            answer: `(${p}x+${q})(x+${s})`,
+            hint: `(${p}, 1) と (${q}, ${s}) でたすき掛けすると ${p * s}+${q}=${p * s + q}。答えは <b>(${p}x+${q})(x+${s})</b>`
+          };
+        }
+
+        // Stage 11: 1次不等式
+        case 11: {
+          if (Math.random() < 0.5) {
+            const a = randInt(2, 5), x = randInt(1, 6), b = randInt(1, 8);
+            return {
+              instruction: "1次不等式を解こう（例: x>3）",
+              html: `${a}x + ${b} &gt; ${a * x + b}`,
+              answer: `x>${x}`,
+              hint: `${b} を移項して両辺を正の数 ${a} で割ります。答えは <b>x&gt;${x}</b>`
+            };
+          } else {
+            const a = randInt(2, 4), x = randInt(-3, 5);
+            return {
+              instruction: "負の数で割る時の向きに注意！（例: x<3）",
+              html: `−${a}x &gt; ${-a * x}`,
+              answer: `x<${x}`,
+              hint: `負の数（−${a}）で割るので不等号の向きが逆になります。答えは <b>x&lt;${x}</b>`
+            };
+          }
+        }
+
+        // Stage 12: 平方根・分母の有理化
+        case 12: {
+          const pool = [
+            { html: fracHTML("6", "√3"), ans: "2√3", hint: "分母と分子に √3 をかけると 6√3/3 となり、約分して <b>2√3</b> です。" },
+            { html: fracHTML("10", "√5"), ans: "2√5", hint: "分母と分子に √5 をかけると 10√5/5 となり、約分して <b>2√5</b> です。" },
+            { html: fracHTML("4", "√2"), ans: "2√2", hint: "分母と分子に √2 をかけると 4√2/2 となり、約分して <b>2√2</b> です。" },
+            { html: fracHTML("9", "√3"), ans: "3√3", hint: "分母と分子に √3 をかけると 9√3/3 となり、約分して <b>3√3</b> です。" },
+            { html: fracHTML("8", "√2"), ans: "4√2", hint: "分母と分子に √2 をかけると 8√2/2 となり、約分して <b>4√2</b> です。" },
+            { html: "√12", ans: "2√3", hint: "12 = 4 × 3 = 2² × 3 なので、2を前に出して <b>2√3</b> です。" },
+            { html: "√18", ans: "3√2", hint: "18 = 9 × 2 = 3² × 2 なので、3を前に出して <b>3√2</b> です。" },
+            { html: "√20", ans: "2√5", hint: "20 = 4 × 5 = 2² × 5 なので、2を前に出して <b>2√5</b> です。" },
+            { html: "√50", ans: "5√2", hint: "50 = 25 × 2 = 5² × 2 なので、5を前に出して <b>5√2</b> です。" }
+          ];
+          const item = pool[randInt(0, pool.length - 1)];
+          return {
+            instruction: "分母の有理化、または √ の中を簡単にしよう",
+            html: item.html,
+            answer: item.ans,
+            hint: item.hint
+          };
+        }
+
+        // Stage 13: 絶対値を含む方程式・不等式
+        case 13: {
+          if (Math.random() < 0.5) {
+            const a = randInt(2, 7);
+            return {
+              instruction: "絶対値を含む不等式を解こう（例: -3<x<3）",
+              html: `|x| &lt; ${a}`,
+              answer: `-${a}<x<${a}`,
+              hint: `原点からの距離が ${a} より小さい範囲なので、<b>-${a}&lt;x&lt;${a}</b> です。`
+            };
+          } else {
+            const p = randInt(1, 5), q = randInt(1, 5);
+            const r1 = p - q, r2 = p + q;
+            return {
+              instruction: "方程式を解き、小さい順にカンマ区切りで入力（例: -1,5）",
+              html: `|x − ${p}| = ${q}`,
+              answer: `${r1},${r2}`,
+              hint: `x − ${p} = ±${q} です。<br>x = ${p} − ${q} = ${r1} と x = ${p} + ${q} = ${r2} なので <b>${r1},${r2}</b>`
+            };
+          }
+        }
+
+        // Stage 14: 集合と命題（4択）
+        case 14: {
+          const pool = [
+            {
+              instruction: "共通部分 A ∩ B を選ぼう",
+              html: "A={1,2,3,4}, B={2,4,6}",
+              choices: ["{2,4}", "{1,2,3,4,6}", "{1,3}", "{6}"],
+              answer: "{2,4}",
+              hint: "∩（キャップ）は「両方に共通して入っている要素」です。2と4が共通です。"
+            },
+            {
+              instruction: "和集合 A ∪ B を選ぼう",
+              html: "A={1,2,3}, B={2,3,4}",
+              choices: ["{1,2,3,4}", "{2,3}", "{1,4}", "{1,2,3}"],
+              answer: "{1,2,3,4}",
+              hint: "∪（カップ）は「どちらか一方にでも入っている要素すべて」です。"
+            },
+            {
+              instruction: "次の（　）に当てはまる条件を選ぼう",
+              html: "「x = 2」は「x² = 4」であるための（　）",
+              choices: ["十分条件", "必要条件", "必要十分条件", "どちらでもない"],
+              answer: "十分条件",
+              hint: "「x=2 ⇒ x²=4」は真ですが、逆（x²=4 ⇒ x=2）は x=-2 があり偽です。矢印の元なので<b>十分条件</b>です。"
+            },
+            {
+              instruction: "次の（　）に当てはまる条件を選ぼう",
+              html: "「x² = 9」は「x = 3」であるための（　）",
+              choices: ["必要条件", "十分条件", "必要十分条件", "どちらでもない"],
+              answer: "必要条件",
+              hint: "「x=3 ⇒ x²=9」は真で、逆は x=-3 があり偽です。矢印の先なので<b>必要条件</b>です。"
+            }
+          ];
+          const item = pool[randInt(0, pool.length - 1)];
+          return { isChoice: true, ...item };
+        }
+
+        // Stage 15: 2次関数の平方完成
+        case 15: {
+          const b = randInt(-4, 4);
+          if (b === 0) return generateQuestionForStage(15);
+          const q = randInt(-5, 5);
+          const c = b * b + q;
+          const b2 = 2 * b;
+          const b2Str = b2 > 0 ? `+ ${b2}x` : `− ${Math.abs(b2)}x`;
+          const cStr = c === 0 ? "" : (c > 0 ? `+ ${c}` : `− ${Math.abs(c)}`);
+          const vx = -b;
+          return {
+            instruction: "平方完成して、頂点の座標を (p,q) の形で入力しよう",
+            html: `y = x² ${b2Str} ${cStr}`,
+            answer: `(${vx},${q})`,
+            hint: `y = (x ${b > 0 ? "+" : "−"} ${Math.abs(b)})² − ${b * b} ${c >= 0 ? "+" : "−"} ${Math.abs(c)}<br>整理すると y = (x ${b > 0 ? "+" : "−"} ${Math.abs(b)})² ${q >= 0 ? "+" : "−"} ${Math.abs(q)}<br>頂点は <b>(${vx},${q})</b> です。`
+          };
+        }
+
+        // Stage 16: 判別式・2次不等式
+        case 16: {
+          const r1 = randInt(1, 3), r2 = randInt(r1 + 1, 6);
+          const sum = r1 + r2, prod = r1 * r2;
+          return {
+            instruction: "2次不等式を解こう（例: 2<x<5）",
+            html: `x² − ${sum}x + ${prod} &lt; 0`,
+            answer: `${r1}<x<${r2}`,
+            hint: `左辺を因数分解すると (x − ${r1})(x − ${r2}) &lt; 0。<br>0より小さいので、2つの解 ${r1} と ${r2} に挟まれる範囲 <b>${r1}&lt;x&lt;${r2}</b> です。`
+          };
+        }
+
+        // Stage 17: 三角比の基本（4択）
+        case 17: {
+          const pool = [
+            { html: "sin 30°", ans: "1/2", choices: ["1/2", "√3/2", "1/√2", "√3"] },
+            { html: "cos 60°", ans: "1/2", choices: ["1/2", "√3/2", "1/√2", "1"] },
+            { html: "tan 45°", ans: "1",   choices: ["1", "√3", "1/√3", "1/2"] },
+            { html: "sin 60°", ans: "√3/2", choices: ["√3/2", "1/2", "1/√2", "√3"] },
+            { html: "cos 45°", ans: "1/√2", choices: ["1/√2", "1/2", "√3/2", "1"] },
+            { html: "sin 90°", ans: "1",   choices: ["1", "0", "-1", "1/2"] },
+            { html: "cos 120°", ans: "-1/2", choices: ["-1/2", "1/2", "-√3/2", "√3/2"] },
+            { html: "sin 150°", ans: "1/2", choices: ["1/2", "-1/2", "√3/2", "-√3/2"] },
+            { html: "tan 135°", ans: "-1",  choices: ["-1", "1", "-√3", "√3"] }
+          ];
+          const item = pool[randInt(0, pool.length - 1)];
+          return {
+            isChoice: true,
+            instruction: "次の三角比の値を選ぼう",
+            html: item.html,
+            choices: item.choices,
+            answer: item.ans,
+            hint: `単位円（または三角定規の辺の比）で確認しましょう。正解は <b>${item.ans}</b> です。`
+          };
+        }
+
+        // Stage 18: データの分析
+        case 18: {
+          const data = [randInt(1, 5), randInt(4, 8), randInt(7, 10), randInt(9, 13), randInt(12, 16)].sort((a, b) => a - b);
+          if (Math.random() < 0.5) {
+            const med = data[2];
+            return {
+              instruction: "次のデータの中央値（メジアン）を求めよう",
+              html: `[ ${data.join(", ")} ]`,
+              answer: String(med),
+              hint: `小さい順に並べたとき、真ん中（3番目）の値です。答えは <b>${med}</b> です。`
+            };
+          } else {
+            const range = data[4] - data[0];
+            return {
+              instruction: "次のデータの範囲（最大値 − 最小値）を求めよう",
+              html: `[ ${data.join(", ")} ]`,
+              answer: String(range),
+              hint: `最大値 ${data[4]} − 最小値 ${data[0]} = <b>${range}</b> です。`
+            };
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. 画面遷移・レンダリング
+    // =========================================================================
+    function showView(viewId) {
+      ["view-home", "view-practice", "view-clear", "view-diag-result"].forEach(id => {
+        const el = document.getElementById(id);
+        if (id === viewId) {
+          el.classList.remove("hidden");
+          el.classList.add("flex");
+        } else {
+          el.classList.add("hidden");
+          el.classList.remove("flex");
+        }
+      });
+    }
+
+    function goHome() {
+      stopTimer();
+      renderHome();
+      showView("view-home");
+    }
+
+    function renderHome() {
+      const grid = document.getElementById("stage-grid");
+      grid.innerHTML = "";
+      let clearedCount = 0;
+
+      STAGE_CATEGORIES.forEach(cat => {
+        const catStages = STAGES.filter(s => s.cat === cat.id);
+        const section = document.createElement("div");
+        section.innerHTML = `
+          <div class="flex items-center gap-2 mb-2.5 px-1">
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${cat.badgeClass}">${cat.label}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="cat-grid-${cat.id}"></div>
+        `;
+        grid.appendChild(section);
+        const subGrid = section.querySelector(`#cat-grid-${cat.id}`);
+
+        catStages.forEach(st => {
+          const record = progressData.cleared[String(st.id)];
+          const isCleared = !!record;
+          if (isCleared) clearedCount++;
+
+          const card = document.createElement("button");
+          card.onclick = () => startStage(st.id);
+          card.className = `text-left bg-white border-2 ${isCleared ? "border-emerald-300" : "border-slate-200 hover:border-blue-300"} rounded-2xl p-4 shadow-sm hover:shadow-md active:scale-[0.98] transition flex items-start justify-between gap-3 w-full`;
+
+          card.innerHTML = `
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${cat.badgeClass}">${st.grade}</span>
+                <span class="text-xs font-bold text-slate-400">Stage ${st.id}</span>
+                ${st.isChoice ? `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">4択</span>` : ""}
+              </div>
+              <div class="text-base font-extrabold text-slate-900 truncate">${st.title}</div>
+              <div class="text-xs text-slate-500 mt-0.5 truncate">${st.desc}</div>
+            </div>
+            <div class="shrink-0 flex flex-col items-end justify-center">
+              ${isCleared
+                ? `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-700 font-extrabold text-xs px-2.5 py-1 rounded-full mb-1">○ クリア</span>
+                   <span class="text-xs font-mono font-bold text-slate-500">Best ${formatTime(record.bestTime)}</span>`
+                : `<span class="inline-flex items-center bg-slate-100 text-slate-500 font-bold text-xs px-3 py-1.5 rounded-full">挑戦 →</span>`
+              }
+            </div>
+          `;
+          subGrid.appendChild(card);
+        });
+      });
+
+      document.getElementById("home-cleared-count").textContent = clearedCount;
+      document.getElementById("home-progress-bar").style.width = `${Math.round((clearedCount / STAGES.length) * 100)}%`;
+    }
+    // ステージに応じてテンキー・4択UIを切り替え
+    function configureKeypadForStage(stageId) {
+      const st = STAGES.find(s => s.id === stageId);
+      const isChoice = !!(st && st.isChoice);
+
+      const keypadPanel = document.getElementById("keypad-panel");
+      const choicesPanel = document.getElementById("choices-panel");
+      const inputPreview = document.getElementById("input-preview-wrapper");
+
+      if (isChoice) {
+        keypadPanel.classList.add("hidden");
+        choicesPanel.classList.remove("hidden");
+        inputPreview.classList.add("hidden");
+        return;
+      }
+
+      keypadPanel.classList.remove("hidden");
+      choicesPanel.classList.add("hidden");
+      inputPreview.classList.remove("hidden");
+
+      const extraRow = document.getElementById("extra-keys-row");
+      const ineqRow = document.getElementById("ineq-keys-row");
+
+      // 文字式・展開・因数分解・ルート・座標・小数ステージで追加行を表示
+      if ([1, 6, 8, 9, 10, 11, 12, 13, 15, 16, 18].includes(stageId)) {
+        extraRow.classList.remove("hidden");
+        extraRow.classList.add("grid");
+      } else {
+        extraRow.classList.add("hidden");
+        extraRow.classList.remove("grid");
+      }
+
+      // 不等号キー行
+      if ([11, 13, 16].includes(stageId)) {
+        ineqRow.classList.remove("hidden");
+        ineqRow.classList.add("grid");
+      } else {
+        ineqRow.classList.add("hidden");
+        ineqRow.classList.remove("grid");
+      }
+    }
+
+    function renderCurrentQuestion() {
+      isWaitingNext = false;
+      currentInput = "";
+      updateAnswerDisplay();
+
+      const q = currentQuestions[currentQuestionIndex];
+      const total = currentQuestions.length;
+
+      if (currentMode === "diagnostic") {
+        const st = STAGES.find(s => s.id === q.stageId);
+        configureKeypadForStage(q.stageId);
+        document.getElementById("practice-stage-badge").textContent = `診断 (${st.grade}：${st.title})`;
+        document.getElementById("input-format-hint").textContent = `※ ${st.hintFormat}`;
+      }
+
+      // 4択ボタンを描画
+      if (q.isChoice && q.choices) {
+        const choicesGrid = document.getElementById("choices-grid");
+        choicesGrid.innerHTML = "";
+        const shuffled = [...q.choices].sort(() => Math.random() - 0.5);
+        shuffled.forEach(choiceText => {
+          const btn = document.createElement("button");
+          btn.onclick = () => selectChoice(choiceText);
+          btn.className = "keypad-btn bg-white hover:bg-blue-50 text-slate-900 font-extrabold text-xl py-4 px-4 rounded-2xl shadow-sm border-2 border-slate-200 hover:border-blue-400 transition";
+          btn.textContent = choiceText;
+          choicesGrid.appendChild(btn);
+        });
+      }
+
+      document.getElementById("practice-progress-text").textContent = `第${currentQuestionIndex + 1}問 / 全${total}問`;
+      document.getElementById("practice-progress-bar").style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+      document.getElementById("question-instruction").textContent = q.instruction;
+      document.getElementById("question-display").innerHTML = q.html;
+
+      const fb = document.getElementById("feedback-area");
+      fb.classList.add("hidden");
+      fb.innerHTML = "";
+
+      const submitBtn = document.getElementById("btn-submit");
+      submitBtn.textContent = "判定";
+      submitBtn.className = "keypad-btn bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xl py-3.5 sm:py-4 rounded-2xl shadow-md";
+    }
+
+    function selectChoice(choiceText) {
+      if (isWaitingNext) return;
+      currentInput = choiceText;
+      checkAnswer();
+    }
+
+    // ステージ開始
+    function startStage(stageId) {
+      currentMode = "stage";
+      currentStageId = stageId;
+      currentQuestionIndex = 0;
+      currentQuestions = [];
+      for (let i = 0; i < QUESTIONS_PER_STAGE; i++) {
+        currentQuestions.push(generateQuestionForStage(stageId));
+      }
+      configureKeypadForStage(stageId);
+      const st = STAGES.find(s => s.id === stageId);
+      document.getElementById("practice-stage-badge").textContent = `Stage ${st.id}：${st.title}`;
+      document.getElementById("input-format-hint").textContent = `※ ${st.hintFormat}`;
+
+      startTimer();
+      renderCurrentQuestion();
+      showView("view-practice");
+    }
+
+    // つまずき診断開始
+    function startDiagnostic() {
+      currentMode = "diagnostic";
+      currentQuestionIndex = 0;
+      currentQuestions = STAGES.map(st => ({
+        stageId: st.id,
+        ...generateQuestionForStage(st.id)
+      }));
+      document.getElementById("practice-stage-badge").textContent = "つまずき診断テスト";
+      startTimer();
+      renderCurrentQuestion();
+      showView("view-practice");
+    }
+
+    // =========================================================================
+    // 6. テンキー操作
+    // =========================================================================
+    function pressKey(key) {
+      if (isWaitingNext) return;
+      if (key === "BACK") {
+        if (currentInput.endsWith("^2") || currentInput.endsWith("<=") || currentInput.endsWith(">=")) {
+          currentInput = currentInput.slice(0, -2);
+        } else {
+          currentInput = currentInput.slice(0, -1);
+        }
+      } else if (key === "CLEAR") {
+        currentInput = "";
+      } else {
+        if (currentInput.length < 20) {
+          currentInput += key;
+        }
+      }
+      updateAnswerDisplay();
+    }
+
+    function pressSpecial(num) {
+      if (num === 1) pressKey("/");
+      if (num === 2) pressKey("+");
+    }
+
+    function updateAnswerDisplay() {
+      const el = document.getElementById("answer-display");
+      if (!currentInput) {
+        el.innerHTML = `<span class="text-slate-300 text-base font-normal">下のキーで入力</span>`;
+      } else {
+        // 表示上だけ見やすく変換
+        const pretty = currentInput
+          .replace(/\^2/g, "²")
+          .replace(/<=/g, "≦")
+          .replace(/>=/g, "≧")
+          .replace(/-/g, "−");
+        el.textContent = pretty;
+      }
+    }
+
+    // =========================================================================
+    // 7. 判定ロジック（即時フィードバック）
+    // =========================================================================
+    function checkAnswer() {
+      if (isWaitingNext) {
+        nextQuestion();
+        return;
+      }
+
+      const q = currentQuestions[currentQuestionIndex];
+      const userNorm = normalizeAnswer(currentInput);
+      const ansNorm = normalizeAnswer(q.answer);
+
+      if (!userNorm) {
+        const fb = document.getElementById("feedback-area");
+        fb.classList.remove("hidden");
+        fb.innerHTML = `<div class="bg-amber-50 border border-amber-200 text-amber-800 font-bold rounded-2xl p-3.5 text-center text-sm">答えを入力してから「判定」を押してください。</div>`;
+        return;
+      }
+
+      const isCorrect = isFactoredEqual(userNorm, ansNorm);
+      const fb = document.getElementById("feedback-area");
+      fb.classList.remove("hidden");
+
+      if (isCorrect) {
+        fb.innerHTML = `
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-center animate-pop">
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600">○ 正解！</div>
+          </div>
+        `;
+        isWaitingNext = true;
+        const submitBtn = document.getElementById("btn-submit");
+        submitBtn.textContent = (currentQuestionIndex + 1 === currentQuestions.length) ? "結果へ" : "次へ →";
+        submitBtn.className = "keypad-btn bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xl py-3.5 sm:py-4 rounded-2xl shadow-md";
+
+        // 0.7秒後に自動で次の問題へ（公文式のテンポ感）
+        setTimeout(() => {
+          if (isWaitingNext && document.getElementById("view-practice").classList.contains("flex")) {
+            nextQuestion();
+          }
+        }, 700);
+      } else {
+        // 診断モードで間違えたら即座にそこをスタート地点として提案
+        if (currentMode === "diagnostic") {
+          stopTimer();
+          showDiagnosticResult(q.stageId);
+          return;
+        }
+
+        // 通常モード：ヒントを表示して再挑戦させる
+        fb.innerHTML = `
+          <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-4 text-left animate-pop">
+            <div class="text-lg font-extrabold text-red-600 text-center mb-2">× もう一度！</div>
+            <div class="text-sm text-slate-700 leading-relaxed bg-white/80 rounded-xl p-3 border border-red-100">
+              <div class="font-bold text-red-700 text-xs mb-1">💡 解き方のヒント</div>
+              ${q.hint}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function nextQuestion() {
+      isWaitingNext = false;
+      currentQuestionIndex++;
+      if (currentQuestionIndex >= currentQuestions.length) {
+        stopTimer();
+        if (currentMode === "diagnostic") {
+          showDiagnosticResult(null);
+        } else {
+          showStageClear();
+        }
+      } else {
+        renderCurrentQuestion();
+      }
+    }
+
+    // =========================================================================
+    // 8. クリア画面 & 診断結果画面
+    // =========================================================================
+    function showStageClear() {
+      const st = STAGES.find(s => s.id === currentStageId);
+      const key = String(currentStageId);
+      const prev = progressData.cleared[key];
+      let isNewRecord = false;
+
+      if (!prev || elapsedSeconds < prev.bestTime) {
+        progressData.cleared[key] = { bestTime: elapsedSeconds };
+        isNewRecord = true;
+        saveProgress();
+      }
+
+      document.getElementById("clear-stage-title").textContent = `Stage ${st.id}：${st.title}`;
+      document.getElementById("clear-time").textContent = formatTime(elapsedSeconds);
+      document.getElementById("clear-best-time").textContent = formatTime(progressData.cleared[key].bestTime);
+
+      const newRecEl = document.getElementById("clear-new-record");
+      if (isNewRecord) newRecEl.classList.remove("hidden");
+      else newRecEl.classList.add("hidden");
+
+      const nextBtn = document.getElementById("btn-next-stage");
+      if (currentStageId >= STAGES.length) {
+        nextBtn.classList.add("hidden");
+      } else {
+        nextBtn.classList.remove("hidden");
+      }
+
+      showView("view-clear");
+    }
+
+    function goNextStage() {
+      if (currentStageId < STAGES.length) {
+        startStage(currentStageId + 1);
+      } else {
+        goHome();
+      }
+    }
+
+    function retryStage() {
+      startStage(currentStageId);
+    }
+
+    function showDiagnosticResult(failedStageId) {
+      const msgEl = document.getElementById("diag-message");
+      const recEl = document.getElementById("diag-rec-stage");
+      const btn = document.getElementById("btn-start-recommended");
+
+      if (failedStageId === null) {
+        recommendedStageId = 18;
+        msgEl.textContent = "全18ステージの代表問題をすべてクリアしました！素晴らしい基礎力です。仕上げにタイムアタックに挑戦してみましょう。";
+        recEl.textContent = "Stage 18：データの分析";
+        btn.textContent = "Stage 18 に挑戦する";
+      } else {
+        recommendedStageId = failedStageId;
+        const st = STAGES.find(s => s.id === failedStageId);
+        msgEl.textContent = `Stage ${st.id} の問題でつまずきが見つかりました。ここから順番にクリアしていけば、高校数学Ⅰまで確実に理解できます！`;
+        recEl.textContent = `Stage ${st.id}（${st.grade}）：${st.title}`;
+        btn.textContent = `Stage ${st.id} から学習をはじめる`;
+      }
+
+      showView("view-diag-result");
+    }
+
+    function startRecommendedStage() {
+      startStage(recommendedStageId);
+    }
+
+    // =========================================================================
+    // 9. タイマー
+    // =========================================================================
+    function startTimer() {
+      stopTimer();
+      elapsedSeconds = 0;
+      document.getElementById("practice-timer").textContent = "00:00";
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        document.getElementById("practice-timer").textContent = formatTime(elapsedSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    // =========================================================================
+    // 10. リセットモーダル
+    // =========================================================================
+    function openResetModal() {
+      document.getElementById("modal-reset").classList.remove("hidden");
+    }
+    function closeResetModal() {
+      document.getElementById("modal-reset").classList.add("hidden");
+    }
+    function confirmReset() {
+      progressData = { cleared: {} };
+      saveProgress();
+      closeResetModal();
+      renderHome();
+    }
+
+    // 初期化
+    window.addEventListener("DOMContentLoaded", () => {
+      renderHome();
+    });
+  </script>
+</body>
+</html>
