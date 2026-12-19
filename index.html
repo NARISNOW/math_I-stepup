@@ -239,23 +239,25 @@
           <button id="key-special-1" onclick="pressSpecial(1)" class="keypad-btn bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-blue-200">/</button>
           <button id="key-special-2" onclick="pressSpecial(2)" class="keypad-btn bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-blue-200">+</button>
           <button id="btn-submit" onclick="checkAnswer()" class="keypad-btn bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xl py-3.5 sm:py-4 rounded-2xl shadow-md">判定</button>
-        <!-- 追加の記号キー行（文字式・展開・因数分解・ルート・座標用） -->
-        <div id="extra-keys-row" class="hidden grid grid-cols-7 gap-1.5 sm:gap-2 mt-2">
-          <button onclick="pressKey('x')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">x</button>
-          <button onclick="pressKey('^2')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm sm:text-base py-3 rounded-xl shadow-sm border border-indigo-200">^2</button>
-          <button onclick="pressKey('(')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">(</button>
-          <button onclick="pressKey(')')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">)</button>
-          <button onclick="pressKey(',')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">,</button>
-          <button onclick="pressKey('√')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">√</button>
-          <button onclick="pressKey('.')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-base sm:text-lg py-3 rounded-xl shadow-sm border border-indigo-200">.</button>
+        </div>
+
+        <!-- 追加の記号キー行（スマホでも数字と同じ大きさの4列グリッド） -->
+        <div id="extra-keys-row" class="hidden grid grid-cols-4 gap-2 sm:gap-2.5 mt-2">
+          <button onclick="pressKey('x')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-indigo-200">x</button>
+          <button onclick="pressKey('^2')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xl sm:text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-indigo-200">²（2乗）</button>
+          <button onclick="pressKey('(')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-indigo-200">(</button>
+          <button onclick="pressKey(')')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-indigo-200">)</button>
+          <button onclick="pressKey(',')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-indigo-200">,</button>
+          <button onclick="pressKey('√')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-indigo-200">√</button>
+          <button onclick="pressKey('.')" class="keypad-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-indigo-200">.</button>
         </div>
 
         <!-- 不等号キー行（Stage 11, 13, 16用） -->
-        <div id="ineq-keys-row" class="hidden grid grid-cols-4 gap-2 mt-2">
-          <button onclick="pressKey('<')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-xl py-3 rounded-xl shadow-sm border border-amber-200">&lt;</button>
-          <button onclick="pressKey('>')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-xl py-3 rounded-xl shadow-sm border border-amber-200">&gt;</button>
-          <button onclick="pressKey('<=')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-xl py-3 rounded-xl shadow-sm border border-amber-200">≦</button>
-          <button onclick="pressKey('>=')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-xl py-3 rounded-xl shadow-sm border border-amber-200">≧</button>
+        <div id="ineq-keys-row" class="hidden grid grid-cols-4 gap-2 sm:gap-2.5 mt-2">
+          <button onclick="pressKey('<')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-amber-200">&lt;</button>
+          <button onclick="pressKey('>')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-amber-200">&gt;</button>
+          <button onclick="pressKey('<=')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-amber-200">≦</button>
+          <button onclick="pressKey('>=')" class="keypad-btn bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-2xl py-3.5 sm:py-4 rounded-2xl shadow-sm border border-amber-200">≧</button>
         </div>
       </div>
     </section>
@@ -363,7 +365,7 @@
       { id: 5,  cat: "jh",       grade: "中1",       title: "正負の数の計算",           desc: "マイナスを含む四則演算",                     hintFormat: "整数（マイナスは −）で入力" },
       { id: 6,  cat: "jh",       grade: "中1",       title: "文字式の計算",             desc: "同類項まとめ・分配法則",                     hintFormat: "例: 5x+2（文字は x を使用）" },
       { id: 7,  cat: "jh",       grade: "中1",       title: "一次方程式",               desc: "移項を使って x の値を求める",                hintFormat: "x の値（整数または a/b）だけを入力" },
-      { id: 8,  cat: "jh",       grade: "中3",       title: "式の展開（乗法公式）",     desc: "分配法則・乗法公式でカッコを外す",           hintFormat: "例: x^2+5x+6（xの2乗は ^2）" },
+      { id: 8,  cat: "jh",       grade: "中3",       title: "式の展開（乗法公式）",     desc: "分配法則・乗法公式でカッコを外す",           hintFormat: "例: x²+5x+6（2乗は「²（2乗）」キー）" },
       { id: 9,  cat: "jh",       grade: "中3",       title: "因数分解（基本）",         desc: "足してb、かけてcになる2数を探す",            hintFormat: "例: (x+2)(x+3)" },
       // 高校・数学Ⅰ（数と式・集合と命題）
       { id: 10, cat: "hs1_num",  grade: "高1・数Ⅰ",  title: "たすき掛け因数分解",       desc: "x²の係数が1でない2次式の因数分解",           hintFormat: "例: (2x+1)(x+3)" },
@@ -648,10 +650,10 @@
         case 8: {
           const a = randInt(1, 6), b = randInt(1, 6);
           return {
-            instruction: "式を展開しよう（x²は x^2 と入力）",
+            instruction: "式を展開しよう（2乗は「²（2乗）」キーで入力）",
             html: `(x + ${a})(x + ${b})`,
             answer: `x^2+${a + b}x+${a * b}`,
-            hint: `公式 (x+a)(x+b) = x²+(a+b)x+ab。答えは <b>x^2+${a + b}x+${a * b}</b>`
+            hint: `公式 (x+a)(x+b) = x²+(a+b)x+ab。答えは <b>x²+${a + b}x+${a * b}</b>`
           };
         }
 
@@ -685,15 +687,15 @@
               instruction: "1次不等式を解こう（例: x>3）",
               html: `${a}x + ${b} &gt; ${a * x + b}`,
               answer: `x>${x}`,
-              hint: `${b} を移項して両辺を正の数 ${a} で割ります。答えは <b>x&gt;${x}</b>`
+              hint: `移項して ${a}x &gt; ${a * x}。両辺を正の数 ${a} で割るので不等号の向きはそのまま、答えは <b>x&gt;${x}</b> です。`
             };
           } else {
-            const a = randInt(2, 4), x = randInt(-3, 5);
+            const a = randInt(2, 4), x = randInt(1, 5), b = randInt(1, 6);
             return {
-              instruction: "負の数で割る時の向きに注意！（例: x<3）",
-              html: `−${a}x &gt; ${-a * x}`,
-              answer: `x<${x}`,
-              hint: `負の数（−${a}）で割るので不等号の向きが逆になります。答えは <b>x&lt;${x}</b>`
+              instruction: "負の数で割ると不等号の向きが逆になるよ！",
+              html: `−${a}x + ${b} ≧ ${-a * x + b}`,
+              answer: `x<=${x}`,
+              hint: `移項して −${a}x ≧ ${-a * x}。両辺を負の数 −${a} で割るので不等号が逆になり、答えは <b>x≦${x}</b> です。`
             };
           }
         }
@@ -701,19 +703,18 @@
         // Stage 12: 平方根・分母の有理化
         case 12: {
           const pool = [
-            { html: fracHTML("6", "√3"), ans: "2√3", hint: "分母と分子に √3 をかけると 6√3/3 となり、約分して <b>2√3</b> です。" },
-            { html: fracHTML("10", "√5"), ans: "2√5", hint: "分母と分子に √5 をかけると 10√5/5 となり、約分して <b>2√5</b> です。" },
-            { html: fracHTML("4", "√2"), ans: "2√2", hint: "分母と分子に √2 をかけると 4√2/2 となり、約分して <b>2√2</b> です。" },
-            { html: fracHTML("9", "√3"), ans: "3√3", hint: "分母と分子に √3 をかけると 9√3/3 となり、約分して <b>3√3</b> です。" },
-            { html: fracHTML("8", "√2"), ans: "4√2", hint: "分母と分子に √2 をかけると 8√2/2 となり、約分して <b>4√2</b> です。" },
-            { html: "√12", ans: "2√3", hint: "12 = 4 × 3 = 2² × 3 なので、2を前に出して <b>2√3</b> です。" },
-            { html: "√18", ans: "3√2", hint: "18 = 9 × 2 = 3² × 2 なので、3を前に出して <b>3√2</b> です。" },
-            { html: "√20", ans: "2√5", hint: "20 = 4 × 5 = 2² × 5 なので、2を前に出して <b>2√5</b> です。" },
-            { html: "√50", ans: "5√2", hint: "50 = 25 × 2 = 5² × 2 なので、5を前に出して <b>5√2</b> です。" }
+            { html: "√12", ans: "2√3", hint: "12 = 4 × 3 = 2² × 3 なので、2が√の外に出て <b>2√3</b> です。" },
+            { html: "√18", ans: "3√2", hint: "18 = 9 × 2 = 3² × 2 なので、3が√の外に出て <b>3√2</b> です。" },
+            { html: "√20", ans: "2√5", hint: "20 = 4 × 5 = 2² × 5 なので、2が√の外に出て <b>2√5</b> です。" },
+            { html: "√27", ans: "3√3", hint: "27 = 9 × 3 = 3² × 3 なので、3が√の外に出て <b>3√3</b> です。" },
+            { html: "√32", ans: "4√2", hint: "32 = 16 × 2 = 4² × 2 なので、4が√の外に出て <b>4√2</b> です。" },
+            { html: "√45", ans: "3√5", hint: "45 = 9 × 5 = 3² × 5 なので、3が√の外に出て <b>3√5</b> です。" },
+            { html: fracHTML("6", "√3"), ans: "2√3", hint: "分母と分子に √3 をかけると 6√3 / 3。約分して <b>2√3</b> です。" },
+            { html: fracHTML("4", "√2"), ans: "2√2", hint: "分母と分子に √2 をかけると 4√2 / 2。約分して <b>2√2</b> です。" }
           ];
           const item = pool[randInt(0, pool.length - 1)];
           return {
-            instruction: "分母の有理化、または √ の中を簡単にしよう",
+            instruction: "簡単にするか、分母を有理化しよう",
             html: item.html,
             answer: item.ans,
             hint: item.hint
@@ -723,55 +724,114 @@
         // Stage 13: 絶対値を含む方程式・不等式
         case 13: {
           if (Math.random() < 0.5) {
-            const a = randInt(2, 7);
+            const a = randInt(2, 6);
             return {
               instruction: "絶対値を含む不等式を解こう（例: -3<x<3）",
               html: `|x| &lt; ${a}`,
               answer: `-${a}<x<${a}`,
-              hint: `原点からの距離が ${a} より小さい範囲なので、<b>-${a}&lt;x&lt;${a}</b> です。`
+              hint: `原点からの距離が ${a} より小さい範囲なので、−${a} から ${a} の間です。答えは <b>-${a}&lt;x&lt;${a}</b> です。`
             };
           } else {
-            const p = randInt(1, 5), q = randInt(1, 5);
-            const r1 = p - q, r2 = p + q;
+            const a = randInt(1, 4), b = randInt(2, 5);
+            const r1 = a - b, r2 = a + b;
             return {
-              instruction: "方程式を解き、小さい順にカンマ区切りで入力（例: -1,5）",
-              html: `|x − ${p}| = ${q}`,
+              instruction: "絶対値を含む方程式を解こう（小さい順に , で区切る）",
+              html: `|x − ${a}| = ${b}`,
               answer: `${r1},${r2}`,
-              hint: `x − ${p} = ±${q} です。<br>x = ${p} − ${q} = ${r1} と x = ${p} + ${q} = ${r2} なので <b>${r1},${r2}</b>`
+              hint: `x − ${a} = ±${b} なので、x = ${a} − ${b} = ${r1} と x = ${a} + ${b} = ${r2} です。答えは <b>${r1},${r2}</b> です。`
             };
           }
         }
 
-        // Stage 14: 集合と命題（4択）
+        // Stage 14: 集合と命題（4択・難易度別プール＆重複なし）
         case 14: {
           const pool = [
+            // 【基礎】共通部分・和集合・要素
             {
-              instruction: "共通部分 A ∩ B を選ぼう",
+              instruction: "【基礎】共通部分 A ∩ B を選ぼう",
               html: "A={1,2,3,4}, B={2,4,6}",
               choices: ["{2,4}", "{1,2,3,4,6}", "{1,3}", "{6}"],
               answer: "{2,4}",
-              hint: "∩（キャップ）は「両方に共通して入っている要素」です。2と4が共通です。"
+              hint: "∩（キャップ）は「両方に共通して入っている要素」です。2と4が両方にあるので <b>{2,4}</b> です。"
             },
             {
-              instruction: "和集合 A ∪ B を選ぼう",
+              instruction: "【基礎】和集合 A ∪ B を選ぼう",
               html: "A={1,2,3}, B={2,3,4}",
               choices: ["{1,2,3,4}", "{2,3}", "{1,4}", "{1,2,3}"],
               answer: "{1,2,3,4}",
-              hint: "∪（カップ）は「どちらか一方にでも入っている要素すべて」です。"
+              hint: "∪（カップ）は「どちらか一方にでも入っている要素すべて」です。1,2,3,4のすべてなので <b>{1,2,3,4}</b> です。"
             },
             {
-              instruction: "次の（　）に当てはまる条件を選ぼう",
+              instruction: "【基礎】共通部分 A ∩ B を選ぼう",
+              html: "A={1,3,5,7}, B={2,4,6,8}",
+              choices: ["∅（空集合）", "{1,2,3,4}", "{1,3,5,7}", "{2,4,6,8}"],
+              answer: "∅（空集合）",
+              hint: "奇数と偶数で共通する数が1つもありません。要素が0個の集合を空集合 <b>∅</b> といいます。"
+            },
+            {
+              instruction: "【基礎】和集合 A ∪ B を選ぼう",
+              html: "A={2,4,6}, B={3,6,9}",
+              choices: ["{2,3,4,6,9}", "{6}", "{2,4,9}", "{2,3,4,9}"],
+              answer: "{2,3,4,6,9}",
+              hint: "AとBにある数をダブらずにすべて並べると <b>{2,3,4,6,9}</b> です。"
+            },
+            // 【標準】補集合・部分集合
+            {
+              instruction: "【標準】全体集合 U={1,2,3,4,5,6} のとき、補集合 Ā を選ぼう",
+              html: "A={1,3,5}",
+              choices: ["{2,4,6}", "{1,3,5}", "{2,4}", "{1,2,3,4,5,6}"],
+              answer: "{2,4,6}",
+              hint: "補集合 Ā は「U の中で A に含まれていない残り全部」です。1,3,5 以外なので <b>{2,4,6}</b> です。"
+            },
+            {
+              instruction: "【標準】全体集合 U={1,2,3,4,5} のとき、補集合 Ā を選ぼう",
+              html: "A={2,3,4}",
+              choices: ["{1,5}", "{2,3,4}", "{1,2,5}", "{4,5}"],
+              answer: "{1,5}",
+              hint: "全体 {1,2,3,4,5} から A の {2,3,4} を取り除くと <b>{1,5}</b> が残ります。"
+            },
+            {
+              instruction: "【標準】次の関係として正しいものを選ぼう",
+              html: "A={2,4}, B={1,2,3,4,5}",
+              choices: ["A ⊂ B", "B ⊂ A", "A = B", "A ∩ B = ∅"],
+              answer: "A ⊂ B",
+              hint: "A の要素（2と4）がすべて B の中に入っているとき、A は B の部分集合 <b>A ⊂ B</b> と書きます。"
+            },
+            // 【応用】必要条件・十分条件・対偶
+            {
+              instruction: "【応用】次の（　）に当てはまる条件を選ぼう",
               html: "「x = 2」は「x² = 4」であるための（　）",
               choices: ["十分条件", "必要条件", "必要十分条件", "どちらでもない"],
               answer: "十分条件",
               hint: "「x=2 ⇒ x²=4」は真ですが、逆（x²=4 ⇒ x=2）は x=-2 があり偽です。矢印の元なので<b>十分条件</b>です。"
             },
             {
-              instruction: "次の（　）に当てはまる条件を選ぼう",
+              instruction: "【応用】次の（　）に当てはまる条件を選ぼう",
               html: "「x² = 9」は「x = 3」であるための（　）",
               choices: ["必要条件", "十分条件", "必要十分条件", "どちらでもない"],
               answer: "必要条件",
               hint: "「x=3 ⇒ x²=9」は真で、逆は x=-3 があり偽です。矢印の先なので<b>必要条件</b>です。"
+            },
+            {
+              instruction: "【応用】次の（　）に当てはまる条件を選ぼう",
+              html: "「x = 5」は「2x = 10」であるための（　）",
+              choices: ["必要十分条件", "十分条件", "必要条件", "どちらでもない"],
+              answer: "必要十分条件",
+              hint: "「x=5 ⇒ 2x=10」も「2x=10 ⇒ x=5」も両方とも真です。両方成り立つときは<b>必要十分条件</b>です。"
+            },
+            {
+              instruction: "【応用】次の（　）に当てはまる条件を選ぼう",
+              html: "「x > 5」は「x > 2」であるための（　）",
+              choices: ["十分条件", "必要条件", "必要十分条件", "どちらでもない"],
+              answer: "十分条件",
+              hint: "5より大きければ必ず2より大きい（真）ですが、3のように2より大きくても5より大きくない数があります（偽）。なので<b>十分条件</b>です。"
+            },
+            {
+              instruction: "【応用】命題「x=1 ならば x²=1」の対偶を選ぼう",
+              html: "x=1 ⇒ x²=1",
+              choices: ["x²≠1 ⇒ x≠1", "x≠1 ⇒ x²≠1", "x²=1 ⇒ x=1", "x=1 ⇒ x²≠1"],
+              answer: "x²≠1 ⇒ x≠1",
+              hint: "対偶は「逆（前後を入れ替え）」にして「両方とも否定（≠）」にします。したがって <b>x²≠1 ⇒ x≠1</b> です。"
             }
           ];
           const item = pool[randInt(0, pool.length - 1)];
@@ -780,19 +840,15 @@
 
         // Stage 15: 2次関数の平方完成
         case 15: {
-          const b = randInt(-4, 4);
-          if (b === 0) return generateQuestionForStage(15);
-          const q = randInt(-5, 5);
-          const c = b * b + q;
-          const b2 = 2 * b;
-          const b2Str = b2 > 0 ? `+ ${b2}x` : `− ${Math.abs(b2)}x`;
+          const p = randInt(1, 5), q = randInt(-4, 5);
+          const b = -2 * p, c = p * p + q;
+          const bStr = b > 0 ? `+ ${b}x` : `− ${Math.abs(b)}x`;
           const cStr = c === 0 ? "" : (c > 0 ? `+ ${c}` : `− ${Math.abs(c)}`);
-          const vx = -b;
           return {
-            instruction: "平方完成して、頂点の座標を (p,q) の形で入力しよう",
-            html: `y = x² ${b2Str} ${cStr}`,
-            answer: `(${vx},${q})`,
-            hint: `y = (x ${b > 0 ? "+" : "−"} ${Math.abs(b)})² − ${b * b} ${c >= 0 ? "+" : "−"} ${Math.abs(c)}<br>整理すると y = (x ${b > 0 ? "+" : "−"} ${Math.abs(b)})² ${q >= 0 ? "+" : "−"} ${Math.abs(q)}<br>頂点は <b>(${vx},${q})</b> です。`
+            instruction: "平方完成して頂点の座標を (p,q) で入力しよう",
+            html: `y = x² ${bStr} ${cStr}`,
+            answer: `(${p},${q})`,
+            hint: `xの係数 ${b} の半分は −${p} なので y = (x − ${p})² − ${p * p} ${cStr} = (x − ${p})² ${q >= 0 ? "+ " + q : "− " + Math.abs(q)}。頂点は <b>(${p},${q})</b> です。`
           };
         }
 
@@ -808,18 +864,45 @@
           };
         }
 
-        // Stage 17: 三角比の基本（4択）
+        // Stage 17: 三角比の基本（4択・わかりやすい解説付き）
         case 17: {
           const pool = [
-            { html: "sin 30°", ans: "1/2", choices: ["1/2", "√3/2", "1/√2", "√3"] },
-            { html: "cos 60°", ans: "1/2", choices: ["1/2", "√3/2", "1/√2", "1"] },
-            { html: "tan 45°", ans: "1",   choices: ["1", "√3", "1/√3", "1/2"] },
-            { html: "sin 60°", ans: "√3/2", choices: ["√3/2", "1/2", "1/√2", "√3"] },
-            { html: "cos 45°", ans: "1/√2", choices: ["1/√2", "1/2", "√3/2", "1"] },
-            { html: "sin 90°", ans: "1",   choices: ["1", "0", "-1", "1/2"] },
-            { html: "cos 120°", ans: "-1/2", choices: ["-1/2", "1/2", "-√3/2", "√3/2"] },
-            { html: "sin 150°", ans: "1/2", choices: ["1/2", "-1/2", "√3/2", "-√3/2"] },
-            { html: "tan 135°", ans: "-1",  choices: ["-1", "1", "-√3", "√3"] }
+            {
+              html: "sin 30°", ans: "1/2", choices: ["1/2", "√3/2", "1/√2", "√3"],
+              hint: "<b>【30°-60°-90°の三角定規】</b>辺の比は「斜辺2：横√3：高さ1」です。<br><b>sin ＝ 高さ ÷ 斜辺</b> なので 1 ÷ 2 ＝ <b>1/2</b> です。"
+            },
+            {
+              html: "cos 60°", ans: "1/2", choices: ["1/2", "√3/2", "1/√2", "1"],
+              hint: "<b>【60°が左下の三角定規】</b>辺の比は「斜辺2：横1：高さ√3」です。<br><b>cos ＝ 横 ÷ 斜辺</b> なので 1 ÷ 2 ＝ <b>1/2</b> です。"
+            },
+            {
+              html: "tan 45°", ans: "1", choices: ["1", "√3", "1/√3", "1/2"],
+              hint: "<b>【45°-45°-90°の直角二等辺三角形】</b>辺の比は「斜辺√2：横1：高さ1」です。<br><b>tan ＝ 高さ ÷ 横</b> なので 1 ÷ 1 ＝ <b>1</b> です。"
+            },
+            {
+              html: "sin 60°", ans: "√3/2", choices: ["√3/2", "1/2", "1/√2", "√3"],
+              hint: "<b>【60°が左下の三角定規】</b>辺の比は「斜辺2：横1：高さ√3」です。<br><b>sin ＝ 高さ ÷ 斜辺</b> なので √3 ÷ 2 ＝ <b>√3/2</b> です。"
+            },
+            {
+              html: "cos 45°", ans: "1/√2", choices: ["1/√2", "1/2", "√3/2", "1"],
+              hint: "<b>【45°-45°-90°の直角二等辺三角形】</b>辺の比は「斜辺√2：横1：高さ1」です。<br><b>cos ＝ 横 ÷ 斜辺</b> なので 1 ÷ √2 ＝ <b>1/√2</b> です。"
+            },
+            {
+              html: "sin 90°", ans: "1", choices: ["1", "0", "-1", "1/2"],
+              hint: "<b>【半径1の円（単位円）】</b>sin は「点の高さ（y座標）」です。<br>90°は円のいちばん上の点なので、高さは <b>1</b> です。"
+            },
+            {
+              html: "cos 120°", ans: "-1/2", choices: ["-1/2", "1/2", "-√3/2", "√3/2"],
+              hint: "<b>【120°＝左側に開いた角度（第2象限）】</b><br>① 180° − 120° ＝ 60° なので、大きさは cos 60° ＝ 1/2。<br>② cos は「横（x座標）」なので、左側は<b>マイナス</b>になります。答えは <b>-1/2</b> です。"
+            },
+            {
+              html: "sin 150°", ans: "1/2", choices: ["1/2", "-1/2", "√3/2", "-√3/2"],
+              hint: "<b>【150°＝左側に開いた角度（第2象限）】</b><br>① 180° − 150° ＝ 30° なので、大きさは sin 30° ＝ 1/2。<br>② sin は「高さ（y座標）」なので、上にある間は<b>プラス</b>のままです。答えは <b>1/2</b> です。"
+            },
+            {
+              html: "tan 135°", ans: "-1", choices: ["-1", "1", "-√3", "√3"],
+              hint: "<b>【135°＝左側に開いた角度（第2象限）】</b><br>① 180° − 135° ＝ 45° なので、大きさは tan 45° ＝ 1。<br>② tan は「傾き」なので、左上がりの直線は<b>マイナス</b>になります。答えは <b>-1</b> です。"
+            }
           ];
           const item = pool[randInt(0, pool.length - 1)];
           return {
@@ -828,7 +911,7 @@
             html: item.html,
             choices: item.choices,
             answer: item.ans,
-            hint: `単位円（または三角定規の辺の比）で確認しましょう。正解は <b>${item.ans}</b> です。`
+            hint: item.hint
           };
         }
 
@@ -1026,8 +1109,17 @@
       currentStageId = stageId;
       currentQuestionIndex = 0;
       currentQuestions = [];
-      for (let i = 0; i < QUESTIONS_PER_STAGE; i++) {
-        currentQuestions.push(generateQuestionForStage(stageId));
+      const usedHtml = new Set();
+      let safety = 0;
+      while (currentQuestions.length < QUESTIONS_PER_STAGE && safety < 50) {
+        safety++;
+        const q = generateQuestionForStage(stageId);
+        // 集合と命題・三角比・平方根は同じ問題が重複しないようにする
+        if ([12, 14, 17].includes(stageId) && usedHtml.has(q.html)) {
+          continue;
+        }
+        usedHtml.add(q.html);
+        currentQuestions.push(q);
       }
       configureKeypadForStage(stageId);
       const st = STAGES.find(s => s.id === stageId);
